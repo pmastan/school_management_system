@@ -2,8 +2,14 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import "./Students.css";
 
+const BASE_URL = "http://localhost:5000";
+
 function Students() {
   const [students, setStudents] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [editId, setEditId] = useState(null);
+
+  const userRole = localStorage.getItem("role");
 
   const [formData, setFormData] = useState({
     name: "",
@@ -13,21 +19,26 @@ function Students() {
     address: "",
   });
 
+  // ================= FETCH STUDENTS =================
+  const fetchStudents = async () => {
+    setLoading(true);
+
+    try {
+      const res = await axios.get(`${BASE_URL}/api/students`);
+      setStudents(res.data);
+    } catch (err) {
+      console.error(err);
+      alert("Failed to fetch students");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
     fetchStudents();
   }, []);
 
-  const fetchStudents = () => {
-    axios
-      .get("http://localhost:5000/api/students")
-      .then((res) => {
-        setStudents(res.data);
-      })
-      .catch((err) => {
-        console.error("Fetch Error:", err);
-      });
-  };
-
+  // ================= INPUT CHANGE =================
   const handleChange = (e) => {
     setFormData({
       ...formData,
@@ -35,20 +46,31 @@ function Students() {
     });
   };
 
+  // ================= ADD / UPDATE =================
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const { name, email, phone, class_name, address } = formData;
-
-    if (!name || !email || !phone || !class_name || !address) {
-      alert("All fields are required");
+    if (userRole !== "admin") {
+      alert("Only Admin Can Manage Students");
       return;
     }
 
     try {
-      await axios.post("http://localhost:5000/api/students", formData);
+      if (editId) {
+        await axios.put(
+          `${BASE_URL}/api/students/${editId}`,
+          formData
+        );
 
-      alert("Student Added Successfully");
+        alert("Student Updated Successfully");
+      } else {
+        await axios.post(
+          `${BASE_URL}/api/students`,
+          formData
+        );
+
+        alert("Student Added Successfully");
+      }
 
       setFormData({
         name: "",
@@ -58,105 +80,159 @@ function Students() {
         address: "",
       });
 
+      setEditId(null);
       fetchStudents();
-    } catch (error) {
-      console.error("Add Error:", error);
-      alert("Failed to Add Student");
+    } catch (err) {
+      console.error(err);
+      alert("Operation Failed");
+    }
+  };
+
+  // ================= EDIT =================
+  const handleEdit = (student) => {
+    setFormData({
+      name: student.name,
+      email: student.email,
+      phone: student.phone,
+      class_name: student.class_name,
+      address: student.address,
+    });
+
+    setEditId(student.id);
+  };
+
+  // ================= DELETE =================
+  const handleDelete = async (id) => {
+    if (!window.confirm("Delete this student?")) return;
+
+    try {
+      await axios.delete(`${BASE_URL}/api/students/${id}`);
+
+      alert("Student Deleted Successfully");
+      fetchStudents();
+    } catch (err) {
+      console.error(err);
+      alert("Delete Failed");
     }
   };
 
   return (
     <div className="students-container">
+      <h2>
+        {editId ? "Edit Student" : "Students Management"}
+      </h2>
 
-      {/* FORM SECTION */}
-      <h2>Add Student</h2>
+      {userRole === "admin" && (
+        <form onSubmit={handleSubmit} className="student-form">
+          <input
+            type="text"
+            name="name"
+            placeholder="Student Name"
+            value={formData.name}
+            onChange={handleChange}
+            required
+          />
 
-      <form onSubmit={handleSubmit} className="student-form">
+          <input
+            type="email"
+            name="email"
+            placeholder="Email"
+            value={formData.email}
+            onChange={handleChange}
+            required
+          />
 
-        <input
-          type="text"
-          name="name"
-          placeholder="Student Name"
-          value={formData.name}
-          onChange={handleChange}
-          required
-        />
+          <input
+            type="text"
+            name="phone"
+            placeholder="Phone"
+            value={formData.phone}
+            onChange={handleChange}
+            required
+          />
 
-        <input
-          type="email"
-          name="email"
-          placeholder="Email"
-          value={formData.email}
-          onChange={handleChange}
-          required
-        />
+          <input
+            type="text"
+            name="class_name"
+            placeholder="Class Name"
+            value={formData.class_name}
+            onChange={handleChange}
+            required
+          />
 
-        <input
-          type="text"
-          name="phone"
-          placeholder="Phone"
-          value={formData.phone}
-          onChange={handleChange}
-          required
-        />
+          <textarea
+            name="address"
+            placeholder="Address"
+            value={formData.address}
+            onChange={handleChange}
+            required
+          />
 
-        <input
-          type="text"
-          name="class_name"
-          placeholder="Class Name"
-          value={formData.class_name}
-          onChange={handleChange}
-          required
-        />
+          <button type="submit">
+            {editId ? "Update Student" : "Add Student"}
+          </button>
+        </form>
+      )}
 
-        <textarea
-          name="address"
-          placeholder="Address"
-          value={formData.address}
-          onChange={handleChange}
-          required
-        />
+      <h2>All Students</h2>
 
-        <button type="submit">Add Student</button>
-      </form>
+      {loading ? (
+        <p>Loading...</p>
+      ) : students.length === 0 ? (
+        <p>No Students Found</p>
+      ) : (
+        <div className="table-container">
+          <table className="student-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Class</th>
+                <th>Address</th>
 
-      <hr />
-
-      {/* TABLE SECTION */}
-      <h2>Students List</h2>
-
-      <table border="1">
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Name</th>
-            <th>Email</th>
-            <th>Phone</th>
-            <th>Class</th>
-            <th>Address</th>
-          </tr>
-        </thead>
-
-        <tbody>
-          {students.length > 0 ? (
-            students.map((student) => (
-              <tr key={student.id}>
-                <td>{student.id}</td>
-                <td>{student.name}</td>
-                <td>{student.email}</td>
-                <td>{student.phone}</td>
-                <td>{student.class_name}</td>
-                <td>{student.address}</td>
+                {userRole === "admin" && (
+                  <th>Actions</th>
+                )}
               </tr>
-            ))
-          ) : (
-            <tr>
-              <td colSpan="6">No Students Found</td>
-            </tr>
-          )}
-        </tbody>
-      </table>
+            </thead>
 
+            <tbody>
+              {students.map((student) => (
+                <tr key={student.id}>
+                  <td>{student.id}</td>
+                  <td>{student.name}</td>
+                  <td>{student.email}</td>
+                  <td>{student.phone}</td>
+                  <td>{student.class_name}</td>
+                  <td>{student.address}</td>
+
+                  {userRole === "admin" && (
+                    <td>
+                      <div className="actions">
+                        <button
+                          onClick={() => handleEdit(student)}
+                        >
+                          Edit
+                        </button>
+
+                        <button
+                          onClick={() =>
+                            handleDelete(student.id)
+                          }
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 }

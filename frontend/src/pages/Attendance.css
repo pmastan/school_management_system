@@ -1,0 +1,127 @@
+/* Main Container */
+.attendance-container {
+  padding: 25px;
+  background-color: #f4f6f9;
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
+}
+
+/* Heading */
+.attendance-title {
+  color: #333;
+  margin-bottom: 20px;
+}
+
+/* Form */
+.attendance-form {
+  background: #fff;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 25px;
+}
+
+/* Inputs & Select */
+.attendance-form input,
+.attendance-form select {
+  flex: 1;
+  min-width: 200px;
+  padding: 10px;
+  border: 1px solid #dcdcdc;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.attendance-form input:focus,
+.attendance-form select:focus {
+  outline: none;
+  border-color: #007bff;
+}
+
+/* Button */
+.attendance-form button {
+  width: auto;
+  min-width: 140px;
+  height: 42px;
+  padding: 0 20px;
+  background: #007bff;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.attendance-form button:hover {
+  background: #0056b3;
+}
+
+/* Table */
+.attendance-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.attendance-table th {
+  background: #007bff;
+  color: white;
+  padding: 12px;
+  text-align: left;
+}
+
+.attendance-table td {
+  padding: 12px;
+  border-bottom: 1px solid #ddd;
+}
+
+.attendance-table tr:hover {
+  background: #f8f9fa;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .attendance-form {
+    flex-direction: column;
+  }
+
+  .attendance-form button {
+    width: 100%;
+  }
+
+  .attendance-table {
+    display: block;
+    overflow-x: auto;
+  }
+}
+
+.add-btn {
+  background: #28a745;
+  color: white;
+  border: none;
+  padding: 10px 16px;
+  margin-bottom: 15px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.add-btn:hover {
+  opacity: 0.9;
+}
+
+.form-buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.form-buttons button {
+  padding: 10px 15px;
+  cursor: pointer;
+}

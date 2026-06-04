@@ -1,0 +1,95 @@
+/* Main Container */
+.teachers-container {
+  padding: 25px;
+  background: #f4f6f9;
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
+}
+
+/* Heading */
+.teachers-title {
+  text-align: center;
+  margin-bottom: 20px;
+  color: #333;
+}
+
+/* Form */
+.teacher-form {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 25px;
+  background: #fff;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.teacher-form input {
+  flex: 1;
+  min-width: 220px;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  outline: none;
+}
+
+.teacher-form input:focus {
+  border-color: #007bff;
+}
+
+/* Button */
+.teacher-form button {
+  padding: 10px 20px;
+  background: #007bff;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.teacher-form button:hover {
+  background: #0056b3;
+}
+
+/* Table */
+.teacher-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.teacher-table th,
+.teacher-table td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid #ddd;
+}
+
+.teacher-table th {
+  background: #007bff;
+  color: white;
+}
+
+.teacher-table tr:hover {
+  background: #f1f1f1;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .teacher-form {
+    flex-direction: column;
+  }
+
+  .teacher-form input,
+  .teacher-form button {
+    width: 100%;
+  }
+
+  .teacher-table {
+    display: block;
+    overflow-x: auto;
+  }
+}
